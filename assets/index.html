@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>German Translator & Proofing</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div id="app" class="app-container">
+
+    <!-- Top App Bar matching screenshot -->
+    <header class="app-header">
+      <button id="btnMenu" class="icon-btn" title="Menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <h1 id="topBarTitle" class="top-title">Translator</h1>
+
+      <div class="top-actions">
+        <span id="headerModelBadge" class="model-badge">gemini-3.5</span>
+        <button id="btnOpenSettings" class="icon-btn" title="Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="5" r="2"></circle>
+            <circle cx="12" cy="12" r="2"></circle>
+            <circle cx="12" cy="19" r="2"></circle>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Views Container -->
+    <main class="main-content">
+
+      <!-- PANE 1: TRANSLATOR (Default Tab) -->
+      <section id="tabTranslator" class="tab-view active-tab">
+        <div class="translator-viewport">
+
+          <!-- Empty State (matching the screenshot exactly) -->
+          <div id="translateEmptyState" class="empty-state-view">
+            <div class="logo-mark">
+              <!-- Stylized Google Material Translate 文A mark -->
+              <svg width="92" height="92" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
+              </svg>
+            </div>
+            <h2 class="empty-title">Let’s translate stuff</h2>
+            <p class="empty-sub">
+              Simply enter a word or phrase, and I’ll help you with accurate translations and explanations.
+              Perfect for learning and understanding German!
+            </p>
+          </div>
+
+          <!-- Active Translation Result View -->
+          <div id="resultCard" class="result-card" style="display:none;">
+            <div class="result-top">
+              <span id="resDirection" class="badge-direction">DE → EN</span>
+              <span id="resHistoryStatus" class="badge-saved">✓ Saved locally</span>
+              <button id="btnCopyTranslation" class="copy-btn">📋 Copy</button>
+            </div>
+
+            <div class="primary-box">
+              <h2 id="resPrimary">Herausforderung</h2>
+            </div>
+
+            <!-- Grammatical Pills Row -->
+            <div class="pills-row">
+              <span id="resGender" class="pill pill-gender">FEMININ</span>
+              <span id="resPos" class="pill pill-pos">Noun</span>
+              <span id="resPlural" class="pill pill-plural">Pl: die Herausforderungen</span>
+            </div>
+
+            <!-- Verb Conjugations -->
+            <div id="resVerbBox" class="meta-section" style="display:none;">
+              <span class="meta-label">Conjugation:</span>
+              <p id="resVerbForms" class="meta-content"></p>
+            </div>
+
+            <!-- Governance / Preposition & Case -->
+            <div id="resGovBox" class="meta-section" style="display:none;">
+              <span class="meta-label">Case & Governance:</span>
+              <p id="resGovernance" class="meta-content highlight"></p>
+            </div>
+
+            <!-- Synonyms & When to Use Each (Enhanced!) -->
+            <div id="resSynonymsBox" class="synonyms-card" style="display:none;">
+              <div class="card-header-line">
+                <span class="card-tag">SYNONYMS & NUANCES</span>
+                <span class="card-subtag">When to use each</span>
+              </div>
+              <div id="resSynonymsList" class="synonyms-list"></div>
+            </div>
+
+            <!-- Grammar Tip -->
+            <div id="resTipBox" class="tip-card" style="display:none;">
+              <span class="tip-icon">💡</span>
+              <p id="resGrammarTip" class="tip-text"></p>
+            </div>
+
+            <!-- Distinct Example Sentences -->
+            <div id="resExampleBox" class="examples-card" style="display:none;">
+              <div class="card-header-line">
+                <span class="card-tag">Distinct Usage Examples</span>
+                <span class="card-subtag">Everyday vs Formal / Nuanced</span>
+              </div>
+              <div id="resExamplesList" class="examples-list">
+                <!-- Populated dynamically with distinct usage examples -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Loading spinner -->
+          <div id="translateLoader" class="loader-box" style="display:none;">
+            <div class="spinner"></div>
+            <p id="loaderStatusText">Translating with Gemini...</p>
+          </div>
+
+        </div>
+
+        <!-- Sleek Bottom Input Bar (matching screenshot layout) -->
+        <div class="bottom-input-dock">
+          <!-- Flat non-bulky rounded input pill with clock icon and text input -->
+          <div class="input-pill">
+            <button id="btnOpenHistory" class="history-pill-btn" title="Open Translation History">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9.5"></circle>
+                <polyline points="12 7 12 12 9 12"></polyline>
+              </svg>
+            </button>
+
+            <input type="text" id="txtTranslateInput" placeholder="Text..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" autofocus />
+
+            <button id="btnClearInput" class="clear-pill-btn" style="display:none;">✕</button>
+          </div>
+
+          <!-- Send / Translate button -->
+          <button id="btnTranslate" class="send-action-btn" title="Translate">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="7 7 17 7 17 17"></polyline>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANE 2: AI CHAT (Clickable Tab) -->
+      <section id="tabChat" class="tab-view">
+        <div class="chat-wrapper">
+          <div id="chatFeed" class="chat-feed">
+            <div class="chat-bubble ai">
+              <p>Hallo! I am your German Grammar & Language AI Coach. Ask me anything about grammar rules, sentence structure, prepositions, or cultural nuances!</p>
+            </div>
+          </div>
+
+          <!-- Chat Bottom Bar: Enter creates Line Break, Send button submits -->
+          <div class="chat-input-dock">
+            <textarea id="txtChatInput" placeholder="Text..." rows="1"></textarea>
+            <button id="btnSendChat" class="send-action-btn" title="Send message">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANE 3: TEXT PROOFING (Top Input Box for Easy Comparison) -->
+      <section id="tabProofing" class="tab-view">
+        <div class="proofing-container">
+
+          <!-- Scrollable Content Viewport -->
+          <div class="proofing-viewport">
+
+            <!-- Top Proofing Input Card (Large & Prominent for comparison) -->
+            <div class="proofing-input-card">
+              <div class="proofing-card-header">
+                <span class="card-tag">YOUR GERMAN TEXT</span>
+                <button id="btnClearProofing" class="text-link-btn" style="display:none;">Clear</button>
+              </div>
+              <textarea id="txtProofingInput" placeholder="Text..." rows="5"></textarea>
+              <div class="proofing-card-footer">
+                <span id="proofingCharCount" class="char-count">0 words • 0 lines • 0 chars</span>
+                <button id="btnProofread" class="proof-submit-btn">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span>Proofread</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Empty State (matching app style) -->
+            <div id="proofingEmptyState" class="empty-state-view">
+              <div class="logo-mark" style="color:var(--accent-cyan);opacity:0.9;">
+                <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <path d="m9 15 2 2 4-4"></path>
+                </svg>
+              </div>
+              <h2 class="empty-title">Let’s proofread German</h2>
+              <p class="empty-sub">
+                Type or paste German text above and tap Proofread. I’ll review cases, grammar rules, word order, and suggest native fluency improvements!
+              </p>
+            </div>
+
+            <!-- Proofing Loader -->
+            <div id="proofingLoader" class="loader-box" style="display:none;">
+              <div class="spinner"></div>
+              <p>Analyzing German grammar, syntax & style...</p>
+            </div>
+
+            <!-- Proofing Results View -->
+            <div id="proofingResults" class="proofing-results" style="display:none;">
+              <!-- CEFR & Summary Banner -->
+              <div class="proofing-summary-banner">
+                <div class="summary-stat">
+                  <span class="stat-label">Estimated CEFR</span>
+                  <span id="proofCefr" class="stat-val">B1</span>
+                </div>
+                <div class="summary-stat">
+                  <span class="stat-label">Issues Found</span>
+                  <span id="proofIssueCount" class="stat-val highlight-stat">0</span>
+                </div>
+                <button id="btnCopyProofed" class="copy-btn" style="margin-left:auto;">📋 Copy Clean Text</button>
+              </div>
+
+              <!-- Corrected Version -->
+              <div class="corrected-card" title="Click to copy">
+                <span class="card-tag">CORRECTED TEXT</span>
+                <p id="proofCorrectedText" class="corrected-body"></p>
+              </div>
+
+              <!-- Detailed Breakdown of Mistakes -->
+              <div class="mistakes-section">
+                <span class="card-tag">GRAMMAR BREAKDOWN & EXPLANATIONS</span>
+                <div id="proofMistakesList" class="mistakes-list"></div>
+              </div>
+
+              <!-- Fluency & Natural Phrasing Tips -->
+              <div id="proofTipsCard" class="tips-card-section" style="display:none;">
+                <span class="card-tag">NATURAL PHRASING TIPS</span>
+                <ul id="proofTipsList" class="tips-list"></ul>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (matching screenshot layout & style) -->
+    <nav class="bottom-nav">
+      <button id="navChat" class="nav-btn">
+        <div class="nav-icon-wrapper">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </div>
+        <span class="nav-label">Chat</span>
+      </button>
+
+      <button id="navTranslator" class="nav-btn active">
+        <div class="nav-icon-wrapper pill-active">
+          <!-- Official Google Material Symbols Translate 文A icon -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
+          </svg>
+        </div>
+        <span class="nav-label">Translator</span>
+      </button>
+
+      <button id="navProofing" class="nav-btn">
+        <div class="nav-icon-wrapper">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <path d="m9 15 2 2 4-4"></path>
+          </svg>
+        </div>
+        <span class="nav-label">Proofing</span>
+      </button>
+    </nav>
+
+    <!-- Local History Bottom Sheet (Triggered by clock icon 🕒) -->
+    <div id="historySheetBackdrop" class="sheet-backdrop" style="display:none;">
+      <div id="historySheet" class="history-sheet">
+        <div class="sheet-handle"></div>
+
+        <div class="sheet-header">
+          <div class="sheet-title-group">
+            <h3>Translation History</h3>
+            <span id="historyCountBadge" class="count-pill">0</span>
+          </div>
+          <div class="sheet-actions">
+            <button id="btnExportCsv" class="pill-action-btn">📤 CSV</button>
+            <button id="btnExportJson" class="pill-action-btn">📤 JSON</button>
+            <button id="btnClearHistory" class="pill-action-btn" title="Clear History">🗑️</button>
+            <button id="btnCloseHistory" class="close-sheet-btn">✕</button>
+          </div>
+        </div>
+
+        <div id="historyList" class="history-scroll-list">
+          <div class="empty-state">
+            <p>No saved translations yet.<br>Every word or sentence you translate is stored here.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-backdrop" style="display:none;">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>Settings</h2>
+          <button id="btnCloseSettings" class="close-modal-btn">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <label>Gemini API Key</label>
+          <input type="password" id="cfgApiKey" placeholder="AIzaSy...">
+
+          <label>Gemini Model (pick or type any new model)</label>
+          <div class="row-flex">
+            <input type="text" id="cfgModel" list="modelDatalist" placeholder="gemini-3.5-flash-lite" autocomplete="off" spellcheck="false" />
+            <datalist id="modelDatalist">
+              <option value="gemini-3.5-flash-lite"></option>
+              <option value="gemini-flash-lite-latest"></option>
+              <option value="gemini-3.6-flash"></option>
+            </datalist>
+            <button id="btnProbeModel" class="secondary-btn">⚡ Benchmark</button>
+          </div>
+          <span id="probeResultText" class="status-note"></span>
+
+          <div class="export-box">
+            <h4>Local History Export</h4>
+            <p>Export all your saved vocabulary and grammar notes as CSV or JSON to Google Drive, Notes, WhatsApp, or any app on your phone:</p>
+            <div class="row-flex">
+              <button id="btnModalExportCsv" class="secondary-btn full-flex">📤 Export CSV</button>
+              <button id="btnModalExportJson" class="secondary-btn full-flex">📤 Export JSON</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btnSaveSettings" class="primary-btn full-btn">Save Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Global Click-to-Copy Floating Toast Notification -->
+    <div id="copyToast" class="copy-toast" style="display:none;">
+      <span class="toast-icon">✓</span>
+      <span id="toastMsg" class="toast-text">Copied to clipboard</span>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

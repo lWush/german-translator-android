@@ -1,0 +1,10 @@
+# Build outputs & signing keys
+build/
+*.apk
+*.idsig
+*.keystore
+*.jks
+
+# Large offline dictionary database (attached to GitHub Releases & bundled inside release APKs)
+assets/offline_dictionary.db
+assets/offline_dictionary.json
